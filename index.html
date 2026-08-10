@@ -54,13 +54,15 @@ a{color:inherit}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 20px}
 .hero h1{
   font-family:var(--display);font-weight:800;letter-spacing:-.03em;line-height:1.02;
-  font-size:clamp(38px,5.4vw,66px);margin:0 0 26px;
+  font-size:clamp(34px,4.7vw,56px);margin:0 0 26px;
 }
 .hero h1 em{
   font-style:normal;
   background:linear-gradient(transparent 55%,var(--mark-soft) 55%,var(--mark-soft) 94%,transparent 94%);
 }
 .hero p{font-size:17.5px;color:#26364f;margin:0 0 18px;max-width:44ch}
+.hero .eyebrow{font-size:12px;color:var(--muted);max-width:none}
+.hero .ex-obstacle{max-width:none}
 .hero .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
 .btn{
   font-family:var(--body);font-size:14.5px;font-weight:600;text-decoration:none;
@@ -85,18 +87,31 @@ a{color:inherit}
   padding:4px 9px;border-radius:2px;cursor:pointer;
 }
 .ex-tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.ex-raw{
-  padding:20px 18px;font-family:var(--mono);font-size:13.5px;line-height:1.85;
-  border-bottom:1px solid var(--line);min-height:132px;
+.ex-obstacle{
+  margin:0;padding:16px 18px;border-bottom:1px solid var(--line);
+  font-size:14px;color:var(--muted);background:#F7F9FC;
 }
-.ex-raw span{padding:1px 0;transition:background .35s ease,color .35s ease}
-.ex-raw span.hit{background:var(--mark-soft);box-shadow:0 1.5px 0 var(--mark)}
+.ex-obstacle strong{color:var(--ink);font-weight:600}
+.ex-steps{
+  list-style:none;margin:0;padding:16px 18px 14px;
+  border-bottom:1px solid var(--line);min-height:158px;
+}
+.ex-steps li{
+  display:grid;grid-template-columns:22px 1fr;gap:10px;
+  font-size:14px;line-height:1.55;margin-bottom:11px;
+  animation:pop .32s ease both;
+}
+.ex-steps li:last-child{margin-bottom:0}
+.ex-steps .n{
+  font-family:var(--mono);font-size:11px;color:var(--mark);
+  padding-top:3px;font-weight:500;
+}
 .ex-arrow{
   display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--line);
   font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
 }
 .ex-arrow .bar{flex:1;height:1px;background:var(--line)}
-.ex-out{padding:8px 18px 18px;min-height:186px}
+.ex-out{padding:8px 18px 18px;min-height:158px}
 .ex-row{
   display:grid;grid-template-columns:104px 1fr;gap:12px;padding:8px 0;
   border-bottom:1px dashed var(--line);font-size:14.5px;
@@ -201,9 +216,9 @@ footer h2{margin-bottom:26px}
   <div class="hero">
     <div>
       <p class="eyebrow">Software Engineer · Rawalpindi, Pakistan</p>
-      <h1>I turn messy real-world input into <em>structured data</em>.</h1>
-      <p>Most of what I've built in the last year comes down to that: pulling data out of WhatsApp groups, Facebook, and public listing sites that were never meant to hand it over, then making it searchable.</p>
-      <p>I work across backend services, data pipelines, and mobile apps — Node.js and Python on the server, React Native on the front, PostgreSQL underneath.</p>
+      <h1>I get data out of systems that <em>don't want to give it up</em>.</h1>
+      <p>WhatsApp groups, Facebook, public listing sites — none of them offer an API for what we needed. So I built a way in for each one, and made them all come out the same shape.</p>
+      <p>That sits inside the rest of the job: backend services and data pipelines in Node.js and Python, React Native on the front, PostgreSQL underneath.</p>
       <div class="links">
         <a class="btn solid" href="#work">See the work</a>
         <a class="btn" href="mailto:arslanjabbar098@gmail.com">Email me</a>
@@ -212,14 +227,15 @@ footer h2{margin-bottom:26px}
 
     <div class="extractor">
       <div class="ex-head">
-        <span>Property group message</span>
+        <span>Source</span>
         <div class="ex-tabs" id="tabs" role="tablist"></div>
       </div>
-      <div class="ex-raw" id="raw" aria-live="off"></div>
-      <div class="ex-arrow"><span>Parsed</span><span class="bar"></span></div>
+      <p class="ex-obstacle" id="obstacle"></p>
+      <ol class="ex-steps" id="steps"></ol>
+      <div class="ex-arrow"><span>Normalized listing</span><span class="bar"></span></div>
       <dl class="ex-out" id="out"></dl>
       <div class="ex-foot">
-        <span>A simplified version of the pipeline behind PropertyIntelligence.</span>
+        <span>Three sources, three ways in, one schema — the ingestion layer I built for PropertyIntelligence.</span>
         <button id="replay" type="button">Run again</button>
       </div>
     </div>
@@ -391,84 +407,62 @@ footer h2{margin-bottom:26px}
 </footer>
 
 <script>
-const SAMPLES = [
+const SOURCES = [
   {
-    tab:"01",
-    segments:[
-      {t:"10 marla ",k:"size"},
-      {t:"plot "},
-      {t:"for sale ",k:"intent"},
-      {t:"in "},
-      {t:"Bahria Town Phase 8",k:"society"},
-      {t:", "},
-      {t:"Rawalpindi",k:"city"},
-      {t:", Block C, "},
-      {t:"corner + park facing",k:"features"},
-      {t:", demand "},
-      {t:"2.45 crore",k:"price"},
-      {t:". Serious buyers only."}
+    tab:"WhatsApp",
+    obstacle:"Dealers do business in group chats. <strong>No API exists for reading them.</strong>",
+    steps:[
+      "Connect the dealer's own account through Baileys",
+      "Listen for live messages in the groups they've toggled on",
+      "Drop the chatter, keep anything that looks like a listing",
+      "Hand it to the processor and store the result"
     ],
     fields:[
-      {k:"intent",label:"Intent",value:"For sale"},
-      {k:"city",label:"City",value:"Rawalpindi"},
-      {k:"society",label:"Society",value:"Bahria Town — Phase 8"},
-      {k:"size",label:"Size",value:"10 marla"},
-      {k:"price",label:"Price",value:"PKR 24,500,000"},
-      {k:"features",label:"Features",value:"Corner · Park-facing"}
+      {label:"Source",value:"WhatsApp group"},
+      {label:"City",value:"Rawalpindi"},
+      {label:"Society",value:"Bahria Town — Phase 8"},
+      {label:"Size",value:"10 marla"},
+      {label:"Price",value:"PKR 24,500,000"}
     ]
   },
   {
-    tab:"02",
-    segments:[
-      {t:"Urgent "},
-      {t:"required ",k:"intent"},
-      {t:"1 kanal ",k:"size"},
-      {t:"house "},
-      {t:"DHA Phase 2",k:"society"},
-      {t:" "},
-      {t:"Islamabad",k:"city"},
-      {t:", budget upto "},
-      {t:"5.5 cr",k:"price"},
-      {t:", "},
-      {t:"main boulevard preferred",k:"features"},
-      {t:". Cash buyer ready."}
+    tab:"Facebook",
+    obstacle:"<strong>No API, and no asking for passwords.</strong> Automated logins get flagged.",
+    steps:[
+      "Run Puppeteer on the server, stream the browser to the app over WebSocket",
+      "Relay the user's taps and keystrokes back — they log in themselves",
+      "Find their joined groups by intercepting the page's own GraphQL responses",
+      "A cron job wakes at random times, injects cookies, takes posts under 6h old"
     ],
     fields:[
-      {k:"intent",label:"Intent",value:"Wanted"},
-      {k:"city",label:"City",value:"Islamabad"},
-      {k:"society",label:"Society",value:"DHA — Phase 2"},
-      {k:"size",label:"Size",value:"1 kanal"},
-      {k:"price",label:"Budget",value:"up to PKR 55,000,000"},
-      {k:"features",label:"Features",value:"Main boulevard"}
+      {label:"Source",value:"Facebook group"},
+      {label:"City",value:"Islamabad"},
+      {label:"Society",value:"DHA — Phase 2"},
+      {label:"Size",value:"1 kanal"},
+      {label:"Price",value:"PKR 55,000,000"}
     ]
   },
   {
-    tab:"03",
-    segments:[
-      {t:"5 marla ",k:"size"},
-      {t:"commercial plot "},
-      {t:"available ",k:"intent"},
-      {t:"Gulberg Greens",k:"society"},
-      {t:" Block B "},
-      {t:"Islamabad",k:"city"},
-      {t:" — "},
-      {t:"1.8 crore ",k:"price"},
-      {t:"final, "},
-      {t:"possession ready",k:"features"},
-      {t:", installments not available."}
+    tab:"Zameen",
+    obstacle:"Public data, but <strong>spread across pages with no feed</strong> to subscribe to.",
+    steps:[
+      "A daily job walks the societies we care about",
+      "Pull the listing data out of the page payloads",
+      "Deduplicate against what we already stored",
+      "Map it onto the same schema as the message sources"
     ],
     fields:[
-      {k:"intent",label:"Intent",value:"For sale"},
-      {k:"city",label:"City",value:"Islamabad"},
-      {k:"society",label:"Society",value:"Gulberg Greens — Block B"},
-      {k:"size",label:"Size",value:"5 marla (commercial)"},
-      {k:"price",label:"Price",value:"PKR 18,000,000"},
-      {k:"features",label:"Features",value:"Possession ready"}
+      {label:"Source",value:"Zameen.com"},
+      {label:"City",value:"Islamabad"},
+      {label:"Society",value:"Gulberg Greens — Block B"},
+      {label:"Size",value:"5 marla (commercial)"},
+      {label:"Price",value:"PKR 18,000,000"}
     ]
   }
 ];
 
-const rawEl = document.getElementById('raw');
+const obstacleEl = document.getElementById('obstacle');
+const stepsEl = document.getElementById('steps');
 const outEl = document.getElementById('out');
 const tabsEl = document.getElementById('tabs');
 const replayBtn = document.getElementById('replay');
@@ -479,16 +473,15 @@ let timers = [];
 
 function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
 
-function render(i){
-  const s = SAMPLES[i];
-  rawEl.innerHTML = '';
-  s.segments.forEach(seg => {
-    const el = document.createElement('span');
-    el.textContent = seg.t;
-    if (seg.k) el.dataset.key = seg.k;
-    rawEl.appendChild(el);
-  });
-  outEl.innerHTML = '';
+function addStep(text, n){
+  const li = document.createElement('li');
+  const idx = document.createElement('span');
+  idx.className = 'n';
+  idx.textContent = String(n + 1).padStart(2, '0');
+  const body = document.createElement('span');
+  body.textContent = text;
+  li.append(idx, body);
+  stepsEl.appendChild(li);
 }
 
 function addRow(f){
@@ -504,28 +497,32 @@ function addRow(f){
 
 function run(i){
   clearTimers();
-  render(i);
-  const s = SAMPLES[i];
+  const s = SOURCES[i];
+  obstacleEl.innerHTML = s.obstacle;
+  stepsEl.innerHTML = '';
+  outEl.innerHTML = '';
+
   if (reduce){
-    rawEl.querySelectorAll('[data-key]').forEach(el => el.classList.add('hit'));
+    s.steps.forEach(addStep);
     s.fields.forEach(addRow);
     return;
   }
+
+  s.steps.forEach((text, n) => {
+    timers.push(setTimeout(() => addStep(text, n), 260 + n * 420));
+  });
+  const after = 260 + s.steps.length * 420 + 160;
   s.fields.forEach((f, n) => {
-    timers.push(setTimeout(() => {
-      rawEl.querySelectorAll('[data-key="'+f.k+'"]').forEach(el => el.classList.add('hit'));
-      addRow(f);
-    }, 520 + n * 460));
+    timers.push(setTimeout(() => addRow(f), after + n * 190));
   });
 }
 
-SAMPLES.forEach((s, i) => {
+SOURCES.forEach((s, i) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = s.tab;
   b.setAttribute('role','tab');
   b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-  b.setAttribute('aria-label','Sample message ' + s.tab);
   b.addEventListener('click', () => {
     active = i;
     [...tabsEl.children].forEach((c, n) => c.setAttribute('aria-selected', n === i ? 'true' : 'false'));
