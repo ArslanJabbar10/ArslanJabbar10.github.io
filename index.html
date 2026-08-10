@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arslan Jabbar — Software Engineer</title>
+<meta name="description" content="Software engineer in Rawalpindi. I build backend services, data pipelines and mobile apps — mostly turning messy real-world input into structured, queryable data.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --paper:#EDF0F5;
+  --surface:#FFFFFF;
+  --ink:#0E1E36;
+  --muted:#5D6E88;
+  --line:#D3DAE5;
+  --mark:#E8A522;
+  --mark-soft:#FBEBC8;
+
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"Courier New",monospace;
+
+  --pad:clamp(20px,5vw,64px);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--body);font-size:16.5px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+:focus-visible{outline:2.5px solid var(--mark);outline-offset:3px;border-radius:2px}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--pad)}
+
+/* ---------- topbar ---------- */
+.topbar{
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  padding-top:28px;padding-bottom:28px;flex-wrap:wrap;
+}
+.wordmark{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.02em}
+.topbar nav{display:flex;gap:22px;font-size:14px;color:var(--muted)}
+.topbar nav a{text-decoration:none;padding-bottom:2px;border-bottom:1.5px solid transparent}
+.topbar nav a:hover{border-bottom-color:var(--mark);color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,64px);align-items:start;padding:24px 0 88px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 20px}
+.hero h1{
+  font-family:var(--display);font-weight:800;letter-spacing:-.03em;line-height:1.02;
+  font-size:clamp(38px,5.4vw,66px);margin:0 0 26px;
+}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(transparent 55%,var(--mark-soft) 55%,var(--mark-soft) 94%,transparent 94%);
+}
+.hero p{font-size:17.5px;color:#26364f;margin:0 0 18px;max-width:44ch}
+.hero .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.btn{
+  font-family:var(--body);font-size:14.5px;font-weight:600;text-decoration:none;
+  padding:11px 18px;border:1.5px solid var(--ink);border-radius:2px;background:transparent;
+  transition:background .15s,color .15s;
+}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:#000}
+
+/* ---------- extractor ---------- */
+.extractor{background:var(--surface);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.ex-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:13px 18px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+}
+.ex-tabs{display:flex;gap:6px}
+.ex-tabs button{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  padding:4px 9px;border-radius:2px;cursor:pointer;
+}
+.ex-tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ex-raw{
+  padding:20px 18px;font-family:var(--mono);font-size:13.5px;line-height:1.85;
+  border-bottom:1px solid var(--line);min-height:132px;
+}
+.ex-raw span{padding:1px 0;transition:background .35s ease,color .35s ease}
+.ex-raw span.hit{background:var(--mark-soft);box-shadow:0 1.5px 0 var(--mark)}
+.ex-arrow{
+  display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+}
+.ex-arrow .bar{flex:1;height:1px;background:var(--line)}
+.ex-out{padding:8px 18px 18px;min-height:186px}
+.ex-row{
+  display:grid;grid-template-columns:104px 1fr;gap:12px;padding:8px 0;
+  border-bottom:1px dashed var(--line);font-size:14.5px;
+  animation:pop .32s ease both;
+}
+.ex-row:last-child{border-bottom:none}
+.ex-row dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.ex-row dd{margin:0;font-weight:500}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ex-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 18px;border-top:1px solid var(--line);background:#F7F9FC;
+  font-size:13px;color:var(--muted);
+}
+.ex-foot button{
+  font-family:var(--body);font-size:13px;font-weight:600;cursor:pointer;
+  background:transparent;border:1.5px solid var(--line);border-radius:2px;padding:6px 12px;color:var(--ink);
+}
+.ex-foot button:hover{border-color:var(--ink)}
+
+/* ---------- sections ---------- */
+section{padding:76px 0;border-top:1px solid var(--line)}
+.sec-label{
+  font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 34px;
+}
+h2{font-family:var(--display);font-weight:800;letter-spacing:-.025em;font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:0 0 20px}
+h3{font-family:var(--display);font-weight:600;letter-spacing:-.015em;font-size:21px;margin:0}
+.lede{font-size:17.5px;max-width:66ch;color:#26364f;margin:0 0 14px}
+
+/* work */
+.job{display:grid;grid-template-columns:210px 1fr;gap:clamp(20px,4vw,48px);margin-bottom:14px}
+.job-meta{font-size:14px;color:var(--muted)}
+.job-meta strong{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:2px}
+.job ul{margin:0;padding-left:19px}
+.job li{margin-bottom:7px;max-width:62ch}
+
+.project{border-top:1px solid var(--line);padding:30px 0}
+.project:first-of-type{border-top:none}
+.project-top{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:5px}
+.role{font-size:13.5px;color:var(--muted)}
+.stack{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:8px 0 14px;line-height:1.7}
+.project p{margin:0 0 12px;max-width:70ch}
+details{margin-top:6px}
+summary{
+  cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);
+  display:inline-flex;align-items:center;gap:8px;list-style:none;
+  border-bottom:1.5px solid var(--mark);padding-bottom:2px;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--muted)}
+details[open] summary::after{content:"\2013"}
+details ul{margin:16px 0 0;padding-left:19px}
+details li{margin-bottom:8px;max-width:70ch}
+.note{font-size:13.5px;color:var(--muted);font-style:italic}
+
+/* toolbox */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px 40px}
+.tool-group h4{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid var(--line);
+}
+.tool-group p{margin:0;font-size:15px;line-height:1.7}
+
+/* about */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px)}
+.about p{margin:0 0 15px;max-width:52ch}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:70px 0 56px}
+footer h2{margin-bottom:26px}
+.contact{display:flex;flex-wrap:wrap;gap:10px 34px;font-size:16.5px;margin-bottom:44px}
+.contact a{font-weight:500;text-decoration:none;border-bottom:1.5px solid var(--mark);padding-bottom:2px}
+.fine{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding-bottom:56px}
+  .job{grid-template-columns:1fr;gap:12px}
+  .about{grid-template-columns:1fr}
+  section{padding:56px 0}
+  .topbar nav{gap:16px;font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="wordmark">Arslan Jabbar</div>
+    <nav>
+      <a href="#work">Work</a>
+      <a href="#toolbox">Toolbox</a>
+      <a href="#about">How I work</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Software Engineer · Rawalpindi, Pakistan</p>
+      <h1>I turn messy real-world input into <em>structured data</em>.</h1>
+      <p>Most of what I've built in the last year comes down to that: pulling data out of WhatsApp groups, Facebook, and public listing sites that were never meant to hand it over, then making it searchable.</p>
+      <p>I work across backend services, data pipelines, and mobile apps — Node.js and Python on the server, React Native on the front, PostgreSQL underneath.</p>
+      <div class="links">
+        <a class="btn solid" href="#work">See the work</a>
+        <a class="btn" href="mailto:arslanjabbar098@gmail.com">Email me</a>
+      </div>
+    </div>
+
+    <div class="extractor">
+      <div class="ex-head">
+        <span>Property group message</span>
+        <div class="ex-tabs" id="tabs" role="tablist"></div>
+      </div>
+      <div class="ex-raw" id="raw" aria-live="off"></div>
+      <div class="ex-arrow"><span>Parsed</span><span class="bar"></span></div>
+      <dl class="ex-out" id="out"></dl>
+      <div class="ex-foot">
+        <span>A simplified version of the pipeline behind PropertyIntelligence.</span>
+        <button id="replay" type="button">Run again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="work">
+  <div class="wrap">
+    <p class="sec-label">Work</p>
+    <h2>A year at SkyOps, four applications.</h2>
+    <p class="lede">I joined as a backend intern in August 2025 and moved to Junior Full Stack Developer three months later. Two of these were client projects, two are company products. All of it is proprietary, so there are no public repositories — but here's what I actually built.</p>
+
+    <div class="job" style="margin-top:44px">
+      <div class="job-meta">
+        <strong>SkyOps</strong>
+        Junior Full Stack Developer<br>Nov 2025 – Present<br>
+        <span style="opacity:.75">Backend Developer Intern<br>Aug 2025 – Oct 2025</span>
+      </div>
+      <ul>
+        <li>Built REST APIs and microservices in Node.js/TypeScript and Python/FastAPI on PostgreSQL, with Redis caching, RabbitMQ and BullMQ for background work, and JWT auth.</li>
+        <li>Owned third-party integration work — official APIs where they exist, reverse-engineered network traffic and headless browsers where they don't.</li>
+        <li>Built and released React Native apps on both bare CLI and Expo, including push notifications and Android and iOS builds.</li>
+        <li>Worked with the DevOps team on Dockerized deployments to self-hosted Coolify and to Vercel.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="sec-label">Selected projects</p>
+
+    <div class="project">
+      <div class="project-top">
+        <h3>PropertyIntelligence</h3>
+        <span class="role">SkyOps product · current · most of it mine</span>
+      </div>
+      <p class="stack">Python (FastAPI) · Microservices · PostgreSQL · React Native · Puppeteer · WebSockets · Baileys</p>
+      <p>Property dealers in Pakistan do business in WhatsApp and Facebook groups, where listings arrive as unstructured text and scroll away. This app connects a dealer's accounts, watches the groups they choose, and turns every property message into a structured listing they can filter by city, society, price, area, size, and features like corner plot or park-facing — with a map view pinning plots on society layouts.</p>
+      <p>I built almost all of it. The stack, UI design, and the message-processing script itself were already in place when I joined the project; the ingestion, the integrations, the services, and the search are mine.</p>
+      <details>
+        <summary>How the ingestion works</summary>
+        <ul>
+          <li><strong>WhatsApp</strong> connects through Baileys, which gives us live group messages directly.</li>
+          <li><strong>Facebook has no API for this</strong>, so it runs server-side in Puppeteer. To let a user log in without handing us their password, the server streams the live browser to the mobile app over WebSocket as a sequence of frames; the user's taps and keystrokes are relayed back and replayed on the server browser. From the user's side it looks like video they can touch.</li>
+          <li>Once logged in, the service finds the user's joined groups by navigating with human-like randomness and intercepting the GraphQL responses the page makes anyway.</li>
+          <li>A cron job then wakes at randomized times, injects each user's stored cookies, and collects posts under six hours old from the groups they've toggled on.</li>
+          <li><strong>Zameen.com</strong> is a third source — a daily job that pulls public listings for selected societies and normalizes them into the same shape as message-sourced ones.</li>
+          <li>WhatsApp, Facebook, and Zameen each run as an independent microservice behind one FastAPI backend, so one source breaking doesn't stop the others, and each can scale on its own schedule as usage grows.</li>
+        </ul>
+        <p class="note" style="margin-top:14px">Currently pre-launch — real users aren't on it yet. Sizing assumes roughly 200 listings per dealer, which is why ingestion is split per source rather than run as one job.</p>
+      </details>
+    </div>
+
+    <div class="project">
+      <div class="project-top">
+        <h3>SalesIntelligence</h3>
+        <span class="role">SkyOps product</span>
+      </div>
+      <p class="stack">React (TypeScript) · Node.js (Express) · PostgreSQL · Meta Cloud API · LLM integration</p>
+      <p>A multi-tenant platform where a business gets a workspace, describes itself using a template for its vertical — restaurant, clinic, and others — and connects its WhatsApp Business and Facebook Messenger accounts through the Meta developer platform.</p>
+      <p>Incoming customer messages go to an AI agent grounded in that business's own context. When the model isn't confident enough, it escalates to a human agent, and the dashboard reflects escalation and urgency so nobody gets left waiting. Client platform credentials are encrypted rather than stored in plaintext.</p>
+    </div>
+
+    <div class="project">
+      <div class="project-top">
+        <h3>Chatter Social</h3>
+        <span class="role">Client project · African market · 40,000+ users</span>
+      </div>
+      <p class="stack">Node.js (TypeScript, Fastify, NestJS) · PostgreSQL · Prisma · RabbitMQ · Redis · BullMQ · WebSockets · React Native</p>
+      <p>My first project, and where I learned most of what I now use daily. I worked on the backend of a live social platform: REST APIs, authentication and authorization, real-time features over WebSockets, services split along microservice boundaries with RabbitMQ between them, and queued or scheduled jobs on BullMQ and Redis. I documented the APIs in Swagger and spent a lot of time in Postman, DBeaver, and Beekeeper Studio.</p>
+      <p>For the last stretch I moved onto the React Native client — Expo and bare CLI, Android and iOS builds, Firebase push notifications, and state management with Redux Toolkit.</p>
+    </div>
+
+    <div class="project">
+      <div class="project-top">
+        <h3>SideKick — Facebook Marketplace integration</h3>
+        <span class="role">Client project · US e-commerce · shipped partially</span>
+      </div>
+      <p class="stack">Node.js (Express) · Puppeteer · GraphQL · Proxies · mkcert</p>
+      <p>SideKick manages eBay, Poshmark, and Depop listings from one dashboard. My job was adding Facebook Marketplace, which has no public API for it. I read the network traffic to work out the private GraphQL calls the site makes, reproduced them in my own code, and drove authentication through Puppeteer. Profile retrieval and full listing CRUD worked end to end, exposed as a documented REST API.</p>
+      <p>Automated login was the part that didn't hold — Facebook's bot detection flagged it, and the client moved on before I could get past it. I'm including it because it's the most useful thing I've worked on. Everything I learned about sessions, cookies, proxies, TLS certificates, captchas, and obfuscated JavaScript is the reason the Facebook pipeline in PropertyIntelligence works today.</p>
+    </div>
+
+    <div class="project">
+      <div class="project-top">
+        <h3>TaxGPT</h3>
+        <span class="role">Final year project · university</span>
+      </div>
+      <p class="stack">React · Flask · FAISS · Retrieval-Augmented Generation</p>
+      <p>A web app for asking questions about Pakistani taxation. I scraped hundreds of PDFs from the FBR site, processed them into a FAISS vector database, and used that as retrieval context for the model so answers came from real documents. Deployed on DigitalOcean.</p>
+    </div>
+  </div>
+</section>
+
+<section id="toolbox">
+  <div class="wrap">
+    <p class="sec-label">Toolbox</p>
+    <h2>What I've used in production.</h2>
+    <p class="lede" style="margin-bottom:40px">This is the honest list — things I've shipped with, not things I've read about. I'm not attached to any of it. The parts that carry over between stacks are how systems are split, where they fail, and what each piece is actually for.</p>
+    <div class="tools">
+      <div class="tool-group">
+        <h4>Languages</h4>
+        <p>TypeScript, JavaScript, Python, SQL</p>
+      </div>
+      <div class="tool-group">
+        <h4>Backend</h4>
+        <p>Node.js (Fastify, NestJS, Express), Python (FastAPI), REST API design, WebSockets, microservices, consuming GraphQL</p>
+      </div>
+      <div class="tool-group">
+        <h4>Data &amp; caching</h4>
+        <p>PostgreSQL, Prisma ORM, Redis, FAISS</p>
+      </div>
+      <div class="tool-group">
+        <h4>Async &amp; messaging</h4>
+        <p>RabbitMQ, BullMQ, cron-based scheduling</p>
+      </div>
+      <div class="tool-group">
+        <h4>Mobile &amp; frontend</h4>
+        <p>React Native (bare CLI and Expo), React, Redux Toolkit, Android and iOS builds, RevenueCat</p>
+      </div>
+      <div class="tool-group">
+        <h4>Automation &amp; integrations</h4>
+        <p>Puppeteer, network and GraphQL traffic analysis, sessions and cookies, proxies, Meta WhatsApp Cloud API, Baileys, Firebase FCM, GoHighLevel</p>
+      </div>
+      <div class="tool-group">
+        <h4>Deployment</h4>
+        <p>Docker, Docker Compose, Coolify, Vercel, DigitalOcean, environment and secrets management</p>
+      </div>
+      <div class="tool-group">
+        <h4>Day to day</h4>
+        <p>Git, GitHub, Swagger/OpenAPI, Postman, DBeaver, Beekeeper Studio, JWT and auth flows</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <p class="sec-label">How I work</p>
+    <h2>Slow to start, then fast.</h2>
+    <div class="about">
+      <div>
+        <p>I take my time understanding a problem before I touch it. I plan, keep lists, write notes, and try to know why a thing is being built before I decide how. That front-loading is what lets me move quickly later.</p>
+        <p>I'm comfortable being the person who has to figure out something nobody on the team has done before — reading traffic, reverse-engineering an undocumented API, working out why a pipeline silently drops data at 3am. That's the work I like most.</p>
+      </div>
+      <div>
+        <p>I use AI heavily and I'm good at it. It's genuinely changed how much one engineer can cover in a year. But I don't ship anything I can't explain line by line, and I don't treat "it works" as understanding.</p>
+        <p>The rest is unglamorous: I explain things clearly, I write things down, and I'm easy to work with. On small teams that has mattered as much as anything technical.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <p class="sec-label">Contact</p>
+    <h2>Open to software engineering roles.</h2>
+    <p class="lede" style="margin-bottom:34px">Backend, full stack, or anything integration and pipeline heavy. Remote or Islamabad / Rawalpindi. The fastest way to reach me is email.</p>
+    <div class="contact">
+      <a href="mailto:arslanjabbar098@gmail.com">arslanjabbar098@gmail.com</a>
+      <a href="tel:+923100072781">+92 310 0072781</a>
+      <a href="https://www.linkedin.com/in/arslan-jabbar-98881b242" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/ArslanJabbar10" target="_blank" rel="noopener">GitHub</a>
+      <a href="Arslan-Jabbar-Software-Engineer.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
+    </div>
+    <p class="fine">BS Software Engineering, Air University (2020–2025) · Based in Rawalpindi, Pakistan</p>
+  </div>
+</footer>
+
+<script>
+const SAMPLES = [
+  {
+    tab:"01",
+    segments:[
+      {t:"10 marla ",k:"size"},
+      {t:"plot "},
+      {t:"for sale ",k:"intent"},
+      {t:"in "},
+      {t:"Bahria Town Phase 8",k:"society"},
+      {t:", "},
+      {t:"Rawalpindi",k:"city"},
+      {t:", Block C, "},
+      {t:"corner + park facing",k:"features"},
+      {t:", demand "},
+      {t:"2.45 crore",k:"price"},
+      {t:". Serious buyers only."}
+    ],
+    fields:[
+      {k:"intent",label:"Intent",value:"For sale"},
+      {k:"city",label:"City",value:"Rawalpindi"},
+      {k:"society",label:"Society",value:"Bahria Town — Phase 8"},
+      {k:"size",label:"Size",value:"10 marla"},
+      {k:"price",label:"Price",value:"PKR 24,500,000"},
+      {k:"features",label:"Features",value:"Corner · Park-facing"}
+    ]
+  },
+  {
+    tab:"02",
+    segments:[
+      {t:"Urgent "},
+      {t:"required ",k:"intent"},
+      {t:"1 kanal ",k:"size"},
+      {t:"house "},
+      {t:"DHA Phase 2",k:"society"},
+      {t:" "},
+      {t:"Islamabad",k:"city"},
+      {t:", budget upto "},
+      {t:"5.5 cr",k:"price"},
+      {t:", "},
+      {t:"main boulevard preferred",k:"features"},
+      {t:". Cash buyer ready."}
+    ],
+    fields:[
+      {k:"intent",label:"Intent",value:"Wanted"},
+      {k:"city",label:"City",value:"Islamabad"},
+      {k:"society",label:"Society",value:"DHA — Phase 2"},
+      {k:"size",label:"Size",value:"1 kanal"},
+      {k:"price",label:"Budget",value:"up to PKR 55,000,000"},
+      {k:"features",label:"Features",value:"Main boulevard"}
+    ]
+  },
+  {
+    tab:"03",
+    segments:[
+      {t:"5 marla ",k:"size"},
+      {t:"commercial plot "},
+      {t:"available ",k:"intent"},
+      {t:"Gulberg Greens",k:"society"},
+      {t:" Block B "},
+      {t:"Islamabad",k:"city"},
+      {t:" — "},
+      {t:"1.8 crore ",k:"price"},
+      {t:"final, "},
+      {t:"possession ready",k:"features"},
+      {t:", installments not available."}
+    ],
+    fields:[
+      {k:"intent",label:"Intent",value:"For sale"},
+      {k:"city",label:"City",value:"Islamabad"},
+      {k:"society",label:"Society",value:"Gulberg Greens — Block B"},
+      {k:"size",label:"Size",value:"5 marla (commercial)"},
+      {k:"price",label:"Price",value:"PKR 18,000,000"},
+      {k:"features",label:"Features",value:"Possession ready"}
+    ]
+  }
+];
+
+const rawEl = document.getElementById('raw');
+const outEl = document.getElementById('out');
+const tabsEl = document.getElementById('tabs');
+const replayBtn = document.getElementById('replay');
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let active = 0;
+let timers = [];
+
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+function render(i){
+  const s = SAMPLES[i];
+  rawEl.innerHTML = '';
+  s.segments.forEach(seg => {
+    const el = document.createElement('span');
+    el.textContent = seg.t;
+    if (seg.k) el.dataset.key = seg.k;
+    rawEl.appendChild(el);
+  });
+  outEl.innerHTML = '';
+}
+
+function addRow(f){
+  const row = document.createElement('div');
+  row.className = 'ex-row';
+  const dt = document.createElement('dt');
+  dt.textContent = f.label;
+  const dd = document.createElement('dd');
+  dd.textContent = f.value;
+  row.append(dt, dd);
+  outEl.appendChild(row);
+}
+
+function run(i){
+  clearTimers();
+  render(i);
+  const s = SAMPLES[i];
+  if (reduce){
+    rawEl.querySelectorAll('[data-key]').forEach(el => el.classList.add('hit'));
+    s.fields.forEach(addRow);
+    return;
+  }
+  s.fields.forEach((f, n) => {
+    timers.push(setTimeout(() => {
+      rawEl.querySelectorAll('[data-key="'+f.k+'"]').forEach(el => el.classList.add('hit'));
+      addRow(f);
+    }, 520 + n * 460));
+  });
+}
+
+SAMPLES.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = s.tab;
+  b.setAttribute('role','tab');
+  b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+  b.setAttribute('aria-label','Sample message ' + s.tab);
+  b.addEventListener('click', () => {
+    active = i;
+    [...tabsEl.children].forEach((c, n) => c.setAttribute('aria-selected', n === i ? 'true' : 'false'));
+    run(i);
+  });
+  tabsEl.appendChild(b);
+});
+
+replayBtn.addEventListener('click', () => run(active));
+run(0);
+</script>
+</body>
+</html>
