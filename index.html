@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arslan Jabbar — Software Engineer</title>
-<meta name="description" content="Software engineer in Rawalpindi. I understand the system first, plan the work in written specs, build with Claude Code, and verify everything that ships.">
+<meta name="description" content="Software engineer in Rawalpindi. I design new services or work out existing ones, plan in written specs, build with Claude Code, and verify everything that ships.">
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://arslanjabbar10.github.io/">
@@ -85,6 +85,10 @@ a{color:inherit}
   padding:12px 18px;border-bottom:1px solid var(--line);background:#F7F9FC;
   font-family:var(--mono);font-size:13px;color:var(--muted);
 }
+.spec-tabs{display:flex;gap:6px}
+.spec-tabs button{font-family:var(--body);font-size:12.5px;border:1px solid var(--line);background:transparent;color:var(--muted);padding:4px 10px;border-radius:2px;cursor:pointer}
+.spec-tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.spec-body .file{margin:0 0 8px;font-size:12.5px;color:var(--muted)}
 .legend{display:flex;gap:14px;font-family:var(--body);font-size:12.5px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -234,7 +238,7 @@ footer h2{margin-bottom:26px}
     <div class="hero-intro">
       <p class="kicker">Software engineer in Rawalpindi, Pakistan</p>
       <h1>I plan the system. Claude Code writes most of the code. I check what ships.</h1>
-      <p class="copy">A year of production work at SkyOps across five applications, in TypeScript, Python and React Native. Most of my effort goes into understanding how a system is built, writing the plan down, and making sure what we ship actually works.</p>
+      <p class="copy">A year of production work at SkyOps across five applications, in TypeScript, Python and React Native. Most of my effort goes into how a system is built: designing new services or working out existing ones, writing the plan down, and making sure what we ship actually works.</p>
       <p class="copy">Right now that means porting a US client's Django and Flutter product to Node.js and React Native, one documented step at a time.</p>
       <div class="links">
         <a class="btn solid" href="#work">See the work</a>
@@ -242,19 +246,20 @@ footer h2{margin-bottom:26px}
       </div>
     </div>
 
-    <div class="spec" aria-label="Example port plan showing which steps I do and which Claude Code does">
+    <div class="spec" aria-label="Example plans showing which steps I do and which Claude Code does">
       <div class="spec-bar">
-        <span>port-plan.md</span>
+        <div class="spec-tabs" id="specTabs" role="tablist"></div>
         <div class="legend"><span class="me"><i></i>Me</span><span class="ai"><i></i>Claude Code</span></div>
       </div>
       <div class="spec-body">
-        <p class="h"># Port: Django + Flutter → Node.js + React Native</p>
-        <p class="ctx">Rebuild an existing product on a new stack without changing what it does.</p>
+        <p class="file" id="specFile"></p>
+        <p class="h" id="specTitle"></p>
+        <p class="ctx" id="specCtx"></p>
         <ol class="steps" id="specSteps"></ol>
-        <p class="loop" id="loopNote">Steps 4 and 5 repeat for every module in the plan.</p>
+        <p class="loop" id="loopNote"></p>
       </div>
       <div class="spec-foot">
-        <span>How I'm working on the current port, simplified.</span>
+        <span id="specFoot"></span>
         <button id="specReplay" type="button">Run again</button>
       </div>
     </div>
@@ -267,8 +272,8 @@ footer h2{margin-bottom:26px}
     <h2>Slow to start, then fast.</h2>
     <div class="about">
       <div>
-        <p>I take my time understanding a problem before I touch it. I read the existing code, map how the pieces connect, keep lists and notes, and try to know why something is being built before deciding how. That front-loading is what lets me move quickly later.</p>
-        <p>Then I write the plan down. On the current port, every module gets a markdown spec before any code exists: what the original does, what the new version must do, and the order to build it in.</p>
+        <p>I take my time understanding a problem before I touch it. On new work that means pinning down what it has to do and designing the architecture, data model, and APIs. On someone else's system it means reading the code and mapping how the pieces connect. Either way I keep lists and notes, and try to know why something is being built before deciding how.</p>
+        <p>Then I write the plan down. The Facebook and Zameen ingestion services and the remote browser in PropertyIntelligence were new services I designed and built. On the current port, every module gets a markdown spec before any code exists: what the original does, what the new version must do, and the order to build it in.</p>
       </div>
       <div>
         <p>Claude Code does most of the typing. I direct it one step at a time, review what it produces, and test it against the original before moving on. I don't ship anything I can't explain, and "it runs" isn't the same as understanding it.</p>
@@ -416,20 +421,49 @@ footer h2{margin-bottom:26px}
 <script>
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- hero: port plan ---------- */
-const SPEC = [
-  {t:"Map the existing system: models, endpoints, auth, app flows", who:"me"},
-  {t:"Write the architecture and target design into markdown", who:"me"},
-  {t:"Break the port into ordered steps, each small enough to verify", who:"me"},
-  {t:"Implement the next step", who:"ai"},
-  {t:"Review the code and test it against the original", who:"me"}
+/* ---------- hero: how I work, two kinds of work ---------- */
+const PLANS = [
+  {
+    tab:"New service", file:"service-plan.md",
+    title:"# New service: from requirement to production",
+    ctx:"Design something that doesn't exist yet, then build it in pieces.",
+    loop:"Steps 4 and 5 repeat for every piece of the plan.",
+    foot:"How I build a new service, simplified.",
+    steps:[
+      {t:"Pin down what it must do, its inputs, and its edge cases", who:"me"},
+      {t:"Design the architecture, data model, and APIs in markdown", who:"me"},
+      {t:"Break the build into ordered steps, each small enough to verify", who:"me"},
+      {t:"Implement the next step", who:"ai"},
+      {t:"Review the code and test it against the requirements", who:"me"}
+    ]
+  },
+  {
+    tab:"Port", file:"port-plan.md",
+    title:"# Port: Django + Flutter → Node.js + React Native",
+    ctx:"Rebuild an existing product on a new stack without changing what it does.",
+    loop:"Steps 4 and 5 repeat for every module in the plan.",
+    foot:"How I'm working on the current port, simplified.",
+    steps:[
+      {t:"Map the existing system: models, endpoints, auth, app flows", who:"me"},
+      {t:"Write the architecture and target design into markdown", who:"me"},
+      {t:"Break the port into ordered steps, each small enough to verify", who:"me"},
+      {t:"Implement the next step", who:"ai"},
+      {t:"Review the code and test it against the original", who:"me"}
+    ]
+  }
 ];
 const specEl = document.getElementById('specSteps');
-let specTimers = [];
+const specTabs = document.getElementById('specTabs');
+let specTimers = [], plan = 0;
 
-function buildSpec(){
+function buildSpec(p){
+  document.getElementById('specFile').textContent = p.file;
+  document.getElementById('specTitle').textContent = p.title;
+  document.getElementById('specCtx').textContent = p.ctx;
+  document.getElementById('loopNote').textContent = p.loop;
+  document.getElementById('specFoot').textContent = p.foot;
   specEl.innerHTML = '';
-  SPEC.forEach(s => {
+  p.steps.forEach(s => {
     const li = document.createElement('li');
     li.className = 'step ' + s.who;
     const box = document.createElement('span'); box.className = 'box'; box.setAttribute('aria-hidden','true');
@@ -442,7 +476,7 @@ function buildSpec(){
 }
 function runSpec(){
   specTimers.forEach(clearTimeout); specTimers = [];
-  buildSpec();
+  buildSpec(PLANS[plan]);
   const items = [...specEl.children];
   const tick = (li) => { li.classList.remove('active'); li.classList.add('done'); li.querySelector('.box').textContent = '\u2713'; };
   if (reduce){ items.forEach(tick); return; }
@@ -451,6 +485,17 @@ function runSpec(){
     specTimers.push(setTimeout(() => tick(li), 400 + n * 900 + 650));
   });
 }
+PLANS.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = p.tab; b.setAttribute('role','tab');
+  b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+  b.addEventListener('click', () => {
+    plan = i;
+    [...specTabs.children].forEach((c, n) => c.setAttribute('aria-selected', n === i ? 'true' : 'false'));
+    runSpec();
+  });
+  specTabs.appendChild(b);
+});
 document.getElementById('specReplay').addEventListener('click', runSpec);
 runSpec();
 
